@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作文エディタ — 文字数カウント・原稿用紙換算</title>
+<meta name="description" content="リアルタイム文字数カウント、原稿用紙換算、目標文字数管理ができる高機能な日本語作文エディタ。段落字下げ認識、ダークモード、自動改行、自動保存機能付き。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ══════════════════════════════════════════
+   THEME SYSTEM
+══════════════════════════════════════════ */
+:root, [data-theme="light"] {
+  --ink: #1a1410; --ink-mid: #4a3f35; --ink-light: #8a7a6e; --ink-faint: #c8b8a8;
+  --paper: #faf6f0; --paper-warm: #f5ede0; --paper-ruled: #ede0cc;
+  --accent: #8b3a2a; --accent-light: #c4614e; --accent-pale: #f2ddd8;
+  --success: #2a6b3e; --success-pale: #d6ede0;
+  --border: rgba(139,115,90,0.2); --border-strong: rgba(139,115,90,0.4);
+  --shadow: 0 2px 16px rgba(90,60,30,0.08); --shadow-lg: 0 8px 40px rgba(90,60,30,0.14);
+  --radius: 6px; --radius-lg: 12px;
+  --font-serif: 'Noto Serif JP','Yu Mincho','Hiragino Mincho Pro',serif;
+  --font-sans: 'Noto Sans JP','Hiragino Kaku Gothic Pro',sans-serif;
+}
+[data-theme="dark"] {
+  --ink: #f0e8dc; --ink-mid: #c8b8a4; --ink-light: #7a6a5e; --ink-faint: #4a3f35;
+  --paper: #1c1714; --paper-warm: #221e1a; --paper-ruled: #2a2420;
+  --accent: #d4705a; --accent-light: #e8967e; --accent-pale: #3a2420;
+  --success: #5aad78; --success-pale: #1a3028;
+  --border: rgba(180,150,110,0.15); --border-strong: rgba(180,150,110,0.3);
+  --shadow: 0 2px 16px rgba(0,0,0,0.35); --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+}
+[data-theme="sepia"] {
+  --ink: #3d2b1f; --ink-mid: #6b4c38; --ink-light: #9a7a60; --ink-faint: #d4b89a;
+  --paper: #f4e8d0; --paper-warm: #ecdbc0; --paper-ruled: #e0caa8;
+  --accent: #7a4a28; --accent-light: #b0703e; --accent-pale: #f0dcc0;
+  --success: #3a6b30; --success-pale: #d0e8c8;
+  --border: rgba(120,80,40,0.2); --border-strong: rgba(120,80,40,0.4);
+  --shadow: 0 2px 16px rgba(80,50,20,0.1);
+}
+[data-theme="forest"] {
+  --ink: #1a2e1a; --ink-mid: #3a5a3a; --ink-light: #6a8a6a; --ink-faint: #b0c8b0;
+  --paper: #f0f5ee; --paper-warm: #e4ede0; --paper-ruled: #d4e4d0;
+  --accent: #2e6b3e; --accent-light: #4a9a5e; --accent-pale: #d8eedd;
+  --success: #1a5a3e; --success-pale: #c8e8d8;
+  --border: rgba(60,100,60,0.18); --border-strong: rgba(60,100,60,0.36);
+  --shadow: 0 2px 16px rgba(30,60,30,0.1);
+}
+[data-theme="ocean"] {
+  --ink: #0f2030; --ink-mid: #2a4a6a; --ink-light: #5a7a9a; --ink-faint: #a8c0d8;
+  --paper: #eef4f8; --paper-warm: #e0ecf4; --paper-ruled: #ccdde8;
+  --accent: #1a5a8a; --accent-light: #2a7ab8; --accent-pale: #d0e8f4;
+  --success: #1a6a4a; --success-pale: #c8e8d8;
+  --border: rgba(30,80,130,0.15); --border-strong: rgba(30,80,130,0.3);
+  --shadow: 0 2px 16px rgba(20,60,100,0.1);
+}
+[data-theme="midnight"] {
+  --ink: #e8eaf0; --ink-mid: #b0b8cc; --ink-light: #707888; --ink-faint: #383f50;
+  --paper: #0e1018; --paper-warm: #141820; --paper-ruled: #1c2230;
+  --accent: #7088d8; --accent-light: #90a8f0; --accent-pale: #1c2040;
+  --success: #50b880; --success-pale: #102830;
+  --border: rgba(100,120,200,0.15); --border-strong: rgba(100,120,200,0.3);
+  --shadow: 0 2px 16px rgba(0,0,0,0.5);
+}
+[data-theme="sakura"] {
+  --ink: #2a1820; --ink-mid: #5a3848; --ink-light: #9a7080; --ink-faint: #d8b8c8;
+  --paper: #fdf0f4; --paper-warm: #f8e4ec; --paper-ruled: #f0d4e0;
+  --accent: #b84870; --accent-light: #d8688a; --accent-pale: #fce0ea;
+  --success: #3a7a5a; --success-pale: #d0ecd8;
+  --border: rgba(180,80,110,0.15); --border-strong: rgba(180,80,110,0.3);
+  --shadow: 0 2px 16px rgba(150,60,90,0.1);
+}
+
+html { font-size: 16px; }
+body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); min-height: 100vh; line-height: 1.7; transition: background 0.25s, color 0.25s; }
+
+/* ══ Header ══ */
+header { background: var(--paper-warm); border-bottom: 1px solid var(--border-strong); padding: 0 1.5rem; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); transition: background 0.25s; }
+.header-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 1rem; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+.logo-mark { width: 34px; height: 34px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); color: #fdf8f4; font-size: 18px; font-weight: 700; letter-spacing: -1px; transition: background 0.25s; }
+.logo-text { font-family: var(--font-serif); font-size: 17px; font-weight: 500; color: var(--ink); line-height: 1; }
+.logo-sub { font-size: 10px; color: var(--ink-light); letter-spacing: 0.05em; margin-top: 2px; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ══ Buttons ══ */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--border-strong); background: transparent; color: var(--ink-mid); border-radius: var(--radius); font-family: var(--font-sans); font-size: 13px; cursor: pointer; transition: all 0.15s; white-space: nowrap; line-height: 1; }
+.btn:hover { background: var(--paper-ruled); color: var(--ink); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fdf8f4; }
+.btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); color: #fdf8f4; }
+.btn-icon { padding: 7px 10px; }
+.btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+.btn-success:hover { opacity: 0.85; color: #fff; }
+
+/* ══ Layout ══ */
+.app { max-width: 1280px; margin: 0 auto; padding: 1.5rem; display: grid; grid-template-columns: 1fr 308px; gap: 1.5rem; align-items: start; }
+@media (max-width: 960px) { .app { grid-template-columns: 1fr; } .sidebar { order: -1; } }
+
+/* ══ Editor Panel ══ */
+.editor-panel { display: flex; flex-direction: column; }
+.editor-toolbar { background: var(--paper-warm); border: 1px solid var(--border); border-bottom: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; transition: background 0.25s; }
+.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.filter-label { font-size: 11px; color: var(--ink-light); letter-spacing: 0.05em; flex-shrink: 0; }
+
+/* ══ Chips ══ */
+.chip-group { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 20px; background: transparent; color: var(--ink-mid); font-size: 12px; font-family: var(--font-sans); cursor: pointer; transition: all 0.15s; line-height: 1; }
+.chip:hover { background: var(--paper-ruled); }
+.chip.active { background: var(--accent-pale); border-color: var(--accent); color: var(--accent); }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.4; transition: opacity 0.15s; }
+.chip.active .dot { opacity: 1; }
+
+/* ══ Autowrap row ══ */
+.autowrap-row { background: var(--accent-pale); border-radius: var(--radius); padding: 8px 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border: 1px solid var(--border); }
+.autowrap-row.hidden { display: none; }
+.autowrap-label { font-size: 12px; color: var(--accent); font-weight: 500; flex-shrink: 0; }
+.autowrap-options { display: flex; gap: 6px; flex-wrap: wrap; }
+.radio-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--paper-warm); color: var(--ink-mid); font-size: 12px; font-family: var(--font-sans); cursor: pointer; transition: all 0.15s; line-height: 1; }
+.radio-chip:hover { background: var(--paper-ruled); }
+.radio-chip.selected { background: var(--accent); border-color: var(--accent); color: #fdf8f4; }
+.autowrap-actions { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+
+/* ══ Paragraph indent indicator ══ */
+.indent-notice { font-size: 11px; color: var(--accent); display: flex; align-items: center; gap: 4px; padding: 3px 8px; background: var(--accent-pale); border-radius: 20px; border: 1px solid var(--border); }
+.indent-notice.hidden { display: none; }
+
+/* ══ Editor wrap ══ */
+.editor-wrap { position: relative; background: var(--paper); border: 1px solid var(--border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: background 0.25s; }
+.editor-lines { position: absolute; left: 52px; top: 0; bottom: 0; width: 1px; background: var(--border); pointer-events: none; z-index: 1; }
+.line-numbers { position: absolute; top: 0; left: 0; width: 46px; padding: 1.25rem 0 0; text-align: right; padding-right: 10px; font-size: 12px; color: var(--ink-faint); font-family: var(--font-sans); line-height: 1.8; user-select: none; pointer-events: none; z-index: 1; overflow: hidden; }
+#editor { display: block; width: 100%; min-height: 520px; padding: 1.25rem 1.25rem 1.25rem 66px; border: none; outline: none; resize: vertical; font-family: var(--font-serif); font-size: 16px; line-height: 1.9; color: var(--ink); background: transparent; caret-color: var(--accent); position: relative; z-index: 2; }
+#editor::placeholder { color: var(--ink-faint); }
+.save-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-light); padding: 8px 14px; border-top: 1px solid var(--border); background: var(--paper-warm); border-radius: 0 0 var(--radius-lg) var(--radius-lg); transition: background 0.25s; }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); transition: background 0.3s; }
+.save-dot.saved { background: var(--success); }
+.save-dot.saving { background: var(--accent); animation: blink 0.8s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+/* ══ Sidebar ══ */
+.sidebar { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: 72px; }
+.card { background: var(--paper-warm); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.2rem; box-shadow: var(--shadow); transition: background 0.25s; }
+.card-title { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--ink-light); text-transform: uppercase; margin-bottom: 0.75rem; }
+
+/* ══ Count ══ */
+.main-count { text-align: center; padding: 0.5rem 0 0.75rem; }
+.count-num { font-family: var(--font-serif); font-size: 64px; font-weight: 300; line-height: 1; color: var(--ink); letter-spacing: -2px; transition: color 0.2s; }
+.count-label { font-size: 13px; color: var(--ink-light); margin-top: 4px; }
+.count-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0.5rem; }
+.count-item { background: var(--paper-ruled); border-radius: var(--radius); padding: 8px 10px; text-align: center; transition: background 0.25s; }
+.count-item-num { font-family: var(--font-serif); font-size: 22px; font-weight: 400; color: var(--ink); line-height: 1.2; }
+.count-item-label { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+
+/* ══ Manuscript card ══ */
+.ms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ms-item { background: var(--paper-ruled); border-radius: var(--radius); padding: 10px; text-align: center; position: relative; overflow: hidden; cursor: default; transition: background 0.25s; }
+.ms-item::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; background:var(--accent); opacity:0.35; transition: opacity 0.2s, background 0.25s; }
+.ms-item.ms-active::before { opacity: 1; }
+.ms-size { font-size: 11px; color: var(--ink-light); margin-bottom: 4px; }
+.ms-pages { font-family: var(--font-serif); font-size: 26px; font-weight: 300; color: var(--ink); line-height: 1; }
+.ms-unit { font-size: 12px; color: var(--ink-mid); margin-top: 2px; }
+.ms-mode-label { font-size: 10px; color: var(--accent); font-weight: 500; margin-top: 3px; }
+
+/* ══ Goal card ══ */
+.goal-input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.goal-input-wrap { flex: 1; position: relative; }
+.goal-input { width: 100%; padding: 7px 36px 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 14px; outline: none; transition: border-color 0.15s, background 0.25s, color 0.25s; }
+.goal-input:focus { border-color: var(--accent); }
+.goal-unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--ink-light); pointer-events: none; }
+
+/* Goal preset dropdown */
+.goal-presets { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; max-height: 200px; overflow-y: auto; }
+.goal-presets.hidden { display: none; }
+.goal-preset-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.12s; background: var(--paper); gap: 8px; }
+.goal-preset-item:hover { background: var(--paper-ruled); border-color: var(--border-strong); }
+.goal-preset-item.selected { background: var(--accent-pale); border-color: var(--accent); }
+.goal-preset-num { font-family: var(--font-serif); font-size: 15px; font-weight: 400; color: var(--ink); }
+.goal-preset-meta { font-size: 11px; color: var(--ink-light); text-align: right; line-height: 1.4; flex-shrink: 0; }
+.goal-toggle-btn { font-size: 12px; color: var(--accent); background: none; border: none; cursor: pointer; padding: 0; font-family: var(--font-sans); text-decoration: underline; text-underline-offset: 2px; margin-bottom: 6px; display: block; }
+
+.progress-bar-wrap { height: 8px; background: var(--paper-ruled); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.progress-bar { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.3s ease, background 0.3s; }
+.progress-bar.done { background: var(--success); }
+.progress-stats { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-light); }
+.progress-pct { font-weight: 500; color: var(--ink-mid); }
+.remaining-positive { color: var(--success); }
+.remaining-negative { color: var(--accent); }
+
+/* ══ Settings panel ══ */
+.settings-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 400; display: flex; align-items: flex-end; justify-content: flex-end; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.settings-overlay.show { opacity: 1; pointer-events: all; }
+.settings-panel { background: var(--paper-warm); border-radius: var(--radius-lg); padding: 1.5rem; width: 340px; max-width: 100%; box-shadow: var(--shadow-lg); transform: translateY(16px) scale(0.98); transition: transform 0.22s; max-height: calc(100vh - 3rem); overflow-y: auto; }
+.settings-overlay.show .settings-panel { transform: translateY(0) scale(1); }
+.settings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.settings-title { font-family: var(--font-serif); font-size: 17px; font-weight: 500; color: var(--ink); }
+.settings-close { background: none; border: none; cursor: pointer; color: var(--ink-light); padding: 4px; border-radius: 4px; line-height: 1; }
+.settings-close:hover { color: var(--ink); background: var(--paper-ruled); }
+.settings-section { margin-bottom: 1.25rem; }
+.settings-section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; color: var(--ink-light); text-transform: uppercase; margin-bottom: 10px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.theme-swatch { border: 2px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+.theme-swatch:hover { transform: scale(1.04); }
+.theme-swatch.active { border-color: var(--accent); }
+.theme-swatch-inner { height: 50px; display: flex; flex-direction: column; }
+.theme-swatch-top { flex: 2; }
+.theme-swatch-bottom { flex: 1; }
+.theme-name { font-size: 10px; text-align: center; padding: 4px 2px; font-family: var(--font-sans); color: var(--ink-mid); background: var(--paper-ruled); border-top: 1px solid var(--border); }
+
+/* ══ Reset confirm modal ══ */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal { background: var(--paper-warm); border-radius: var(--radius-lg); padding: 1.5rem; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.25); transform: translateY(10px); transition: transform 0.2s, background 0.25s; }
+.modal-overlay.show .modal { transform: translateY(0); }
+.modal-title { font-family: var(--font-serif); font-size: 18px; font-weight: 500; margin-bottom: 0.5rem; color: var(--ink); }
+.modal-desc { font-size: 13px; color: var(--ink-light); margin-bottom: 1.25rem; line-height: 1.6; }
+.modal-section { margin-bottom: 1rem; }
+.modal-section-label { font-size: 12px; color: var(--ink-mid); font-weight: 500; margin-bottom: 6px; }
+.modal-radio-group { display: flex; flex-direction: column; gap: 6px; }
+.modal-radio { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: all 0.15s; background: var(--paper); }
+.modal-radio:hover { border-color: var(--border-strong); background: var(--paper-warm); }
+.modal-radio.selected { border-color: var(--accent); background: var(--accent-pale); }
+.modal-radio input[type=radio] { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+.modal-radio-text { font-size: 13px; color: var(--ink); line-height: 1.4; }
+.modal-radio-sub { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
+
+/* ══ Toast ══ */
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--paper); padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; transition: all 0.25s; pointer-events: none; z-index: 999; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  .app { padding: 1rem; gap: 1rem; }
+  .count-num { font-size: 48px; }
+  .header-inner { height: 50px; }
+  .logo-text { font-size: 15px; }
+  #editor { min-height: 360px; font-size: 15px; }
+  .autowrap-actions { margin-left: 0; width: 100%; }
+  .settings-panel { width: 100%; }
+  .settings-overlay { padding: 0; align-items: flex-end; }
+  .settings-panel { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-mark">文</div>
+      <div>
+        <div class="logo-text">作文エディタ</div>
+        <div class="logo-sub">CHARACTER COUNTER</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button class="btn btn-icon" id="settingsBtn" aria-label="設定" title="テーマ設定">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="btn btn-icon" id="clearBtn" aria-label="テキストをクリア">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        クリア
+      </button>
+      <button class="btn btn-primary" id="copyBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        コピー
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- ── Editor ── -->
+  <section class="editor-panel" aria-label="テキストエディタ">
+    <div class="editor-toolbar">
+
+      <!-- Row 1: 除外フィルター + 原稿用紙モード -->
+      <div class="toolbar-row">
+        <span class="filter-label">除外:</span>
+        <div class="chip-group" role="group" aria-label="カウント除外設定">
+          <button class="chip" id="chipNewline" role="switch" aria-checked="false">
+            <span class="dot"></span>改行
+          </button>
+          <button class="chip" id="chipHalf" role="switch" aria-checked="false">
+            <span class="dot"></span>半角スペース
+          </button>
+          <button class="chip" id="chipFull" role="switch" aria-checked="false">
+            <span class="dot"></span>全角スペース
+          </button>
+        </div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="filter-label">原稿用紙:</span>
+          <div class="chip-group" role="group" aria-label="原稿用紙モード">
+            <button class="chip" id="chipMs200" role="switch" aria-checked="false">
+              <span class="dot"></span>200字詰め
+            </button>
+            <button class="chip" id="chipMs400" role="switch" aria-checked="false">
+              <span class="dot"></span>400字詰め
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 段落インジケーター + autowrap -->
+      <div class="toolbar-row" id="row2" style="flex-wrap:wrap;gap:6px;">
+        <div class="indent-notice hidden" id="indentNotice">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          行頭1字下げを段落として認識中
+        </div>
+        <div class="autowrap-row hidden" id="autowrapRow" style="flex:1;">
+          <span class="autowrap-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px"><polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/></svg>
+            自動改行
+          </span>
+          <div class="autowrap-options">
+            <button class="radio-chip selected" id="modeRealtime" aria-pressed="true">リアルタイム</button>
+            <button class="radio-chip" id="modeManual" aria-pressed="false">ボタンのみ</button>
+          </div>
+          <div class="autowrap-actions">
+            <button class="btn" id="btnApplyKeep">改行保持で整形</button>
+            <button class="btn btn-success" id="btnApplyReset">改行リセット整形</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="editor-wrap">
+      <div class="editor-lines" aria-hidden="true"></div>
+      <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+      <textarea id="editor"
+        placeholder="ここに文章を入力してください。行頭に全角スペース（　）や半角スペース1字を入れると段落として認識します。"
+        spellcheck="false" autocorrect="off"
+        aria-label="テキスト入力エリア"></textarea>
+    </div>
+
+    <div class="save-status" aria-live="polite">
+      <div class="save-dot" id="saveDot"></div>
+      <span id="saveLabel">未保存</span>
+    </div>
+  </section>
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" aria-label="統計情報">
+
+    <!-- 文字数 -->
+    <div class="card">
+      <div class="card-title">文字数</div>
+      <div class="main-count">
+        <div class="count-num" id="mainCount">0</div>
+        <div class="count-label">文字（設定適用後）</div>
+      </div>
+      <div class="count-grid">
+        <div class="count-item"><div class="count-item-num" id="rawCount">0</div><div class="count-item-label">全文字数</div></div>
+        <div class="count-item"><div class="count-item-num" id="lineCount">0</div><div class="count-item-label">行数</div></div>
+        <div class="count-item"><div class="count-item-num" id="wordCount">0</div><div class="count-item-label">語数</div></div>
+        <div class="count-item"><div class="count-item-num" id="paraCount">0</div><div class="count-item-label">段落数</div></div>
+      </div>
+    </div>
+
+    <!-- 原稿用紙換算 -->
+    <div class="card">
+      <div class="card-title">原稿用紙換算</div>
+      <div class="ms-grid">
+        <div class="ms-item" id="msItem200">
+          <div class="ms-size">200字詰め</div>
+          <div class="ms-pages" id="ms200">0.0</div>
+          <div class="ms-unit">枚</div>
+          <div class="ms-mode-label" id="msMode200" style="display:none">✦ モード中</div>
+        </div>
+        <div class="ms-item" id="msItem400">
+          <div class="ms-size">400字詰め</div>
+          <div class="ms-pages" id="ms400">0.0</div>
+          <div class="ms-unit">枚</div>
+          <div class="ms-mode-label" id="msMode400" style="display:none">✦ モード中</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 目標文字数 -->
+    <div class="card">
+      <div class="card-title">目標文字数</div>
+
+      <button class="goal-toggle-btn" id="goalToggleBtn">▾ プリセットから選ぶ</button>
+
+      <div class="goal-presets hidden" id="goalPresets"></div>
+
+      <div class="goal-input-row">
+        <div class="goal-input-wrap">
+          <input type="number" id="goalInput" class="goal-input" placeholder="直接入力 例: 1200" min="1" max="999999" aria-label="目標文字数を入力">
+          <span class="goal-unit">字</span>
+        </div>
+        <button class="btn btn-icon" id="clearGoalBtn" aria-label="目標をクリア">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="progressWrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="progress-stats">
+        <span id="progressPct" class="progress-pct">0%</span>
+        <span id="remainingLabel">— 残り</span>
+      </div>
+    </div>
+
+  </aside>
+</main>
+
+<!-- ── Settings panel ── -->
+<div class="settings-overlay" id="settingsOverlay" role="dialog" aria-label="テーマ設定">
+  <div class="settings-panel">
+    <div class="settings-header">
+      <div class="settings-title">テーマ設定</div>
+      <button class="settings-close" id="settingsClose" aria-label="設定を閉じる">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-label">カラーテーマ</div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-label">ダークモード</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="radio-chip selected" id="dmAuto" aria-pressed="true">自動（OS設定）</button>
+        <button class="radio-chip" id="dmLight" aria-pressed="false">常にライト</button>
+        <button class="radio-chip" id="dmDark" aria-pressed="false">常にダーク</button>
+      </div>
+    </div>
+    <div class="settings-section" style="margin-bottom:0">
+      <div class="settings-section-label">フォント</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="radio-chip selected" id="fontSerif" aria-pressed="true">明朝体</button>
+        <button class="radio-chip" id="fontSans" aria-pressed="false">ゴシック体</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Reset confirm modal ── -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">改行をリセットして整形</div>
+    <div class="modal-desc">既存の改行をすべて削除してから、20字ごとに改行を挿入します。<br>この操作は元に戻せません。</div>
+    <div class="modal-section">
+      <div class="modal-section-label">段落区切り（空行）の扱い</div>
+      <div class="modal-radio-group">
+        <label class="modal-radio selected" id="radioKeepPara">
+          <input type="radio" name="paraMode" value="keep" checked>
+          <div>
+            <div class="modal-radio-text">空行（段落区切り）は残す</div>
+            <div class="modal-radio-sub">段落ごとに20字で折り返します</div>
+          </div>
+        </label>
+        <label class="modal-radio" id="radioRemovePara">
+          <input type="radio" name="paraMode" value="remove">
+          <div>
+            <div class="modal-radio-text">空行もすべて削除する</div>
+            <div class="modal-radio-sub">テキスト全体を連続して折り返します</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">キャンセル</button>
+      <button class="btn btn-success" id="modalConfirm">整形する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   THEME ENGINE
+══════════════════════════════════════════ */
+const THEMES = [
+  { id:'light',    name:'ライト',   top:'#faf6f0', bot:'#f5ede0', accent:'#8b3a2a' },
+  { id:'dark',     name:'ダーク',   top:'#1c1714', bot:'#221e1a', accent:'#d4705a' },
+  { id:'sepia',    name:'セピア',   top:'#f4e8d0', bot:'#ecdbc0', accent:'#7a4a28' },
+  { id:'forest',   name:'フォレスト',top:'#f0f5ee', bot:'#e4ede0', accent:'#2e6b3e' },
+  { id:'ocean',    name:'オーシャン',top:'#eef4f8', bot:'#e0ecf4', accent:'#1a5a8a' },
+  { id:'midnight', name:'ミッドナイト',top:'#0e1018',bot:'#141820',accent:'#7088d8' },
+  { id:'sakura',   name:'さくら',   top:'#fdf0f4', bot:'#f8e4ec', accent:'#b84870' },
+];
+
+// Dark mode variants for light base themes
+const DARK_VARIANTS = {
+  light:   'dark',
+  sepia:   'dark',
+  forest:  'midnight',
+  ocean:   'midnight',
+  sakura:  'midnight',
+};
+
+let currentBaseTheme = 'light';
+let dmMode = 'auto'; // 'auto' | 'light' | 'dark'
+let useSerif = true;
+
+const html = document.documentElement;
+const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+function resolveTheme() {
+  const osDark = mql.matches;
+  if (dmMode === 'auto') {
+    if (osDark) {
+      return DARK_VARIANTS[currentBaseTheme] || 'dark';
+    }
+    return currentBaseTheme;
+  }
+  if (dmMode === 'dark') return DARK_VARIANTS[currentBaseTheme] || 'dark';
+  return currentBaseTheme;
+}
+
+function applyTheme() {
+  html.setAttribute('data-theme', resolveTheme());
+  updateThemeGrid();
+}
+
+mql.addEventListener('change', applyTheme);
+
+function buildThemeGrid() {
+  const grid = document.getElementById('themeGrid');
+  grid.innerHTML = '';
+  THEMES.forEach(t => {
+    const sw = document.createElement('div');
+    sw.className = 'theme-swatch' + (t.id === currentBaseTheme ? ' active' : '');
+    sw.setAttribute('role','button');
+    sw.setAttribute('aria-label', t.name + 'テーマ');
+    sw.setAttribute('tabindex','0');
+    sw.innerHTML = `
+      <div class="theme-swatch-inner">
+        <div class="theme-swatch-top" style="background:${t.top}"></div>
+        <div class="theme-swatch-bottom" style="background:${t.bot}; border-top:3px solid ${t.accent}"></div>
+      </div>
+      <div class="theme-name">${t.name}</div>`;
+    sw.addEventListener('click', () => { currentBaseTheme = t.id; applyTheme(); saveSettings(); });
+    sw.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') { e.preventDefault(); sw.click(); } });
+    grid.appendChild(sw);
+  });
+}
+
+function updateThemeGrid() {
+  document.querySelectorAll('.theme-swatch').forEach((sw, i) => {
+    sw.classList.toggle('active', THEMES[i].id === currentBaseTheme);
+  });
+}
+
+/* DM buttons */
+['dmAuto','dmLight','dmDark'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    dmMode = id === 'dmAuto' ? 'auto' : id === 'dmLight' ? 'light' : 'dark';
+    ['dmAuto','dmLight','dmDark'].forEach(bid => {
+      document.getElementById(bid).classList.toggle('selected', bid === id);
+      document.getElementById(bid).setAttribute('aria-pressed', bid === id);
+    });
+    applyTheme(); saveSettings();
+  });
+});
+
+/* Font buttons */
+document.getElementById('fontSerif').addEventListener('click', () => {
+  useSerif = true;
+  document.getElementById('editor').style.fontFamily = 'var(--font-serif)';
+  document.getElementById('fontSerif').classList.add('selected'); document.getElementById('fontSerif').setAttribute('aria-pressed','true');
+  document.getElementById('fontSans').classList.remove('selected'); document.getElementById('fontSans').setAttribute('aria-pressed','false');
+  saveSettings();
+});
+document.getElementById('fontSans').addEventListener('click', () => {
+  useSerif = false;
+  document.getElementById('editor').style.fontFamily = 'var(--font-sans)';
+  document.getElementById('fontSans').classList.add('selected'); document.getElementById('fontSans').setAttribute('aria-pressed','true');
+  document.getElementById('fontSerif').classList.remove('selected'); document.getElementById('fontSerif').setAttribute('aria-pressed','false');
+  saveSettings();
+});
+
+/* Settings panel */
+const settingsOverlay = document.getElementById('settingsOverlay');
+document.getElementById('settingsBtn').addEventListener('click', () => settingsOverlay.classList.add('show'));
+document.getElementById('settingsClose').addEventListener('click', () => settingsOverlay.classList.remove('show'));
+settingsOverlay.addEventListener('click', e => { if(e.target===settingsOverlay) settingsOverlay.classList.remove('show'); });
+
+/* ══════════════════════════════════════════
+   GOAL PRESETS
+══════════════════════════════════════════ */
+const PRESET_STEPS = [200,400,600,800,1000,1200,1600,2000,2400,2800,3200,4000,5000,8000,10000];
+
+function buildGoalPresets() {
+  const container = document.getElementById('goalPresets');
+  container.innerHTML = '';
+  PRESET_STEPS.forEach(n => {
+    const item = document.createElement('div');
+    item.className = 'goal-preset-item' + (goalVal === n ? ' selected' : '');
+    item.dataset.val = n;
+    item.innerHTML = `
+      <span class="goal-preset-num">${n.toLocaleString()}字</span>
+      <span class="goal-preset-meta">200字詰め ${(n/200).toFixed(1)}枚<br>400字詰め ${(n/400).toFixed(1)}枚</span>`;
+    item.addEventListener('click', () => {
+      goalVal = n;
+      document.getElementById('goalInput').value = n;
+      document.querySelectorAll('.goal-preset-item').forEach(el => el.classList.toggle('selected', parseInt(el.dataset.val) === n));
+      update(); saveToStorage();
+    });
+    container.appendChild(item);
+  });
+}
+
+let presetsVisible = false;
+document.getElementById('goalToggleBtn').addEventListener('click', () => {
+  presetsVisible = !presetsVisible;
+  document.getElementById('goalPresets').classList.toggle('hidden', !presetsVisible);
+  document.getElementById('goalToggleBtn').textContent = presetsVisible ? '▴ プリセットを閉じる' : '▾ プリセットから選ぶ';
+  if (presetsVisible) buildGoalPresets();
+});
+
+/* ══════════════════════════════════════════
+   EDITOR STATE
+══════════════════════════════════════════ */
+const editor = document.getElementById('editor');
+const mainCountEl = document.getElementById('mainCount');
+const rawCountEl = document.getElementById('rawCount');
+const lineCountEl = document.getElementById('lineCount');
+const wordCountEl = document.getElementById('wordCount');
+const paraCountEl = document.getElementById('paraCount');
+const ms200El = document.getElementById('ms200');
+const ms400El = document.getElementById('ms400');
+const goalInput = document.getElementById('goalInput');
+const progressBar = document.getElementById('progressBar');
+const progressWrap = document.getElementById('progressWrap');
+const progressPct = document.getElementById('progressPct');
+const remainingLabel = document.getElementById('remainingLabel');
+const saveDot = document.getElementById('saveDot');
+const saveLabel = document.getElementById('saveLabel');
+const lineNumbers = document.getElementById('lineNumbers');
+const autowrapRow = document.getElementById('autowrapRow');
+const modalOverlay = document.getElementById('modalOverlay');
+const indentNotice = document.getElementById('indentNotice');
+
+let excludeNewline=false, excludeHalfSpace=false, excludeFullSpace=false;
+let msMode=0, wrapMode='realtime';
+let saveTimer=null, goalVal=0;
+let suppressWrap=false, isComposing=false;
+const STORAGE_KEY='sakubun_editor_v3';
+const COL=20;
+
+/* ══ Paragraph detection ══
+   A line starting with 全角スペース or half-width space (one char) counts as a new paragraph.
+   Also blank lines count as paragraph separators. */
+function countParagraphs(text) {
+  if (!text.trim()) return 0;
+  const lines = text.split(/\r?\n/);
+  let count = 0;
+  let inPara = false;
+  for (const line of lines) {
+    if (line === '') { inPara = false; continue; }
+    // New paragraph: blank line before, OR line starts with indent char
+    const isIndent = line.startsWith('　') || /^ /.test(line);
+    if (!inPara || isIndent) { count++; inPara = true; }
+  }
+  return Math.max(count, text.trim() ? 1 : 0);
+}
+
+function hasIndentedParagraphs(text) {
+  return /(?:^|\n)[ 　]/.test(text);
+}
+
+/* ══ Wrap logic (paragraph-aware: preserves leading indent) ══ */
+function wrapTextByColKeepBreaks(text, col) {
+  const lines = text.split('\n');
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line === '') { out.push(''); i++; continue; }
+    // Detect indent prefix (1 full-width or 1 half-width space at start)
+    let prefix = '';
+    if (line.startsWith('　')) prefix = '　';
+    else if (line.startsWith(' ')) prefix = ' ';
+    // Accumulate consecutive non-empty lines into one paragraph body
+    let para = '';
+    while (i < lines.length && lines[i] !== '') { para += lines[i]; i++; }
+    // Strip the prefix from accumulated (only first occurrence, already included from first line)
+    // Re-wrap: first line gets prefix (if paragraph start), rest don't
+    const body = prefix ? para.slice(prefix.length) : para;
+    const effectiveCol = col; // total col including prefix char
+    // First chunk
+    const firstChunk = prefix + body.slice(0, col - prefix.length);
+    out.push(firstChunk);
+    let offset = col - prefix.length;
+    while (offset < body.length) {
+      out.push(body.slice(offset, offset + col));
+      offset += col;
+    }
+  }
+  return out.join('\n');
+}
+
+function wrapTextByColReset(text, col, keepPara) {
+  const paragraphs = keepPara ? text.split(/\n\n+/) : [text.replace(/\n/g,' ')];
+  return paragraphs.map(para => {
+    // Detect indent on first line of paragraph
+    const firstLine = para.split('\n')[0];
+    let prefix = '';
+    if (firstLine.startsWith('　')) prefix = '　';
+    else if (firstLine.startsWith(' ')) prefix = ' ';
+    const flat = (prefix + para.replace(/\n/g,'').replace(/^[ 　]/, '')); // keep prefix once
+    let result = '';
+    for (let i = 0; i < flat.length; i += col) {
+      result += (result ? '\n' : '') + flat.slice(i, i + col);
+    }
+    return result;
+  }).join('\n\n');
+}
+
+function applyRealtimeWrap() {
+  if (!msMode || wrapMode==='manual' || suppressWrap || isComposing) return;
+  const start=editor.selectionStart, end=editor.selectionEnd, orig=editor.value;
+  const wrapped = wrapTextByColKeepBreaks(orig, COL);
+  if (wrapped===orig) return;
+  suppressWrap=true;
+  editor.value=wrapped;
+  const ns=adjustCursor(orig,wrapped,start);
+  const ne=start===end?ns:adjustCursor(orig,wrapped,end);
+  editor.setSelectionRange(ns,ne);
+  suppressWrap=false;
+  updateLineNumbers(); update(); saveToStorage();
+}
+
+function adjustCursor(orig, wrapped, pos) {
+  let count=0;
+  for (let i=0;i<orig.length&&i<pos;i++) if(orig[i]!=='\n') count++;
+  let wi=0,found=0;
+  while(wi<wrapped.length){ if(found>=count)break; if(wrapped[wi]!=='\n')found++; wi++; }
+  return wi;
+}
+
+/* ══ Mode chips ══ */
+function setMsMode(mode) {
+  msMode=mode;
+  ['chipMs200','chipMs400'].forEach(id => {
+    const m=id==='chipMs200'?200:400;
+    document.getElementById(id).classList.toggle('active',mode===m);
+    document.getElementById(id).setAttribute('aria-checked',mode===m);
+  });
+  autowrapRow.classList.toggle('hidden', mode===0);
+  document.getElementById('msItem200').classList.toggle('ms-active', mode===200);
+  document.getElementById('msItem400').classList.toggle('ms-active', mode===400);
+  document.getElementById('msMode200').style.display = mode===200?'block':'none';
+  document.getElementById('msMode400').style.display = mode===400?'block':'none';
+}
+document.getElementById('chipMs200').addEventListener('click',()=>{setMsMode(msMode===200?0:200);saveToStorage();});
+document.getElementById('chipMs400').addEventListener('click',()=>{setMsMode(msMode===400?0:400);saveToStorage();});
+
+function setWrapMode(mode) {
+  wrapMode=mode;
+  document.getElementById('modeRealtime').classList.toggle('selected',mode==='realtime');
+  document.getElementById('modeRealtime').setAttribute('aria-pressed',mode==='realtime');
+  document.getElementById('modeManual').classList.toggle('selected',mode==='manual');
+  document.getElementById('modeManual').setAttribute('aria-pressed',mode==='manual');
+}
+document.getElementById('modeRealtime').addEventListener('click',()=>{setWrapMode('realtime');saveToStorage();});
+document.getElementById('modeManual').addEventListener('click',()=>{setWrapMode('manual');saveToStorage();});
+
+document.getElementById('btnApplyKeep').addEventListener('click',()=>{
+  if(!msMode)return;
+  suppressWrap=true;
+  editor.value=wrapTextByColKeepBreaks(editor.value,COL);
+  suppressWrap=false;
+  updateLineNumbers();update();saveToStorage();
+  showToast(`改行を保持して${COL}字折り返しで整形しました ✓`);
+});
+document.getElementById('btnApplyReset').addEventListener('click',()=>{
+  if(!msMode)return;
+  modalOverlay.classList.add('show');
+  document.getElementById('modalConfirm').focus();
+});
+modalOverlay.addEventListener('click',e=>{if(e.target===modalOverlay)modalOverlay.classList.remove('show');});
+document.getElementById('modalCancel').addEventListener('click',()=>modalOverlay.classList.remove('show'));
+document.querySelectorAll('.modal-radio input[type=radio]').forEach(r=>{
+  r.addEventListener('change',()=>{
+    document.querySelectorAll('.modal-radio').forEach(el=>el.classList.remove('selected'));
+    r.closest('.modal-radio').classList.add('selected');
+  });
+});
+document.getElementById('modalConfirm').addEventListener('click',()=>{
+  const keep=document.querySelector('input[name=paraMode]:checked').value==='keep';
+  suppressWrap=true;
+  editor.value=wrapTextByColReset(editor.value,COL,keep);
+  suppressWrap=false;
+  modalOverlay.classList.remove('show');
+  updateLineNumbers();update();saveToStorage();
+  showToast(`${COL}字折り返しで整形しました ✓`);
+});
+
+/* ══ Count & update ══ */
+function countText(text) {
+  let s=text;
+  if(excludeNewline) s=s.replace(/\r?\n|\r/g,'');
+  if(excludeHalfSpace) s=s.replace(/ /g,'');
+  if(excludeFullSpace) s=s.replace(/　/g,'');
+  return s.length;
+}
+
+function update() {
+  const text=editor.value;
+  const raw=text.length;
+  const counted=countText(text);
+  const lines=text===''?1:text.split(/\r?\n|\r/).length;
+  const words=text.trim()===''?0:text.trim().split(/\s+/).length;
+  const paras=countParagraphs(text);
+
+  mainCountEl.textContent=counted.toLocaleString();
+  rawCountEl.textContent=raw.toLocaleString();
+  lineCountEl.textContent=lines.toLocaleString();
+  wordCountEl.textContent=words.toLocaleString();
+  paraCountEl.textContent=paras.toLocaleString();
+  ms200El.textContent=(counted/200).toFixed(1);
+  ms400El.textContent=(counted/400).toFixed(1);
+
+  // Indent notice
+  indentNotice.classList.toggle('hidden', !hasIndentedParagraphs(text));
+
+  // Goal
+  if(goalVal>0){
+    const pct=Math.min(100,Math.round((counted/goalVal)*100));
+    const rem=goalVal-counted;
+    progressBar.style.width=pct+'%';
+    progressBar.classList.toggle('done',pct>=100);
+    progressWrap.setAttribute('aria-valuenow',pct);
+    progressPct.textContent=pct+'%';
+    remainingLabel.textContent=rem>0?`あと ${rem.toLocaleString()} 字`:`${Math.abs(rem).toLocaleString()} 字超過`;
+    remainingLabel.className=rem>0?'remaining-positive':'remaining-negative';
+    // Update preset highlights
+    document.querySelectorAll('.goal-preset-item').forEach(el=>{
+      el.classList.toggle('selected',parseInt(el.dataset.val)===goalVal);
+    });
+  } else {
+    progressBar.style.width='0%';
+    progressPct.textContent='—';
+    remainingLabel.textContent='目標未設定';
+    remainingLabel.className='';
+  }
+}
+
+function updateLineNumbers(){
+  const n=editor.value.split(/\r?\n|\r/).length;
+  let h='';
+  for(let i=1;i<=n;i++) h+=i+'<br>';
+  lineNumbers.innerHTML=h;
+}
+
+/* ══ Chips ══ */
+function setupChip(chip,setter){
+  chip.addEventListener('click',()=>{
+    const a=chip.classList.toggle('active');
+    chip.setAttribute('aria-checked',a);
+    setter(a);update();saveToStorage();
+  });
+}
+setupChip(document.getElementById('chipNewline'),v=>excludeNewline=v);
+setupChip(document.getElementById('chipHalf'),v=>excludeHalfSpace=v);
+setupChip(document.getElementById('chipFull'),v=>excludeFullSpace=v);
+
+/* ══ Editor events ══ */
+editor.addEventListener('compositionstart',()=>isComposing=true);
+editor.addEventListener('compositionend',()=>{isComposing=false;applyRealtimeWrap();});
+editor.addEventListener('input',()=>{updateLineNumbers();update();saveToStorage();applyRealtimeWrap();});
+editor.addEventListener('scroll',()=>{ lineNumbers.style.marginTop='-'+editor.scrollTop+'px'; });
+
+/* ══ Goal ══ */
+goalInput.addEventListener('input',()=>{
+  goalVal=parseInt(goalInput.value)||0;
+  update();saveToStorage();
+  if(presetsVisible) buildGoalPresets();
+});
+document.getElementById('clearGoalBtn').addEventListener('click',()=>{
+  goalInput.value='';goalVal=0;update();saveToStorage();
+  if(presetsVisible) buildGoalPresets();
+});
+
+/* ══ Copy ══ */
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const text=editor.value;
+  if(!text){showToast('テキストがありません');return;}
+  try{await navigator.clipboard.writeText(text);showToast('クリップボードにコピーしました ✓');}
+  catch{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('コピーしました ✓');}
+});
+
+/* ══ Clear ══ */
+document.getElementById('clearBtn').addEventListener('click',()=>{
+  if(editor.value&&!confirm('テキストをすべて削除しますか？'))return;
+  editor.value='';updateLineNumbers();update();saveToStorage();
+});
+
+/* ══ Storage ══ */
+const SETTINGS_KEY='sakubun_settings_v1';
+function saveSettings(){
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify({theme:currentBaseTheme,dmMode,useSerif}));
+}
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}');
+    if(s.theme) currentBaseTheme=s.theme;
+    if(s.dmMode) dmMode=s.dmMode;
+    if(s.useSerif!==undefined) useSerif=s.useSerif;
+    // Apply DM buttons
+    const dmId=dmMode==='auto'?'dmAuto':dmMode==='light'?'dmLight':'dmDark';
+    ['dmAuto','dmLight','dmDark'].forEach(id=>{
+      document.getElementById(id).classList.toggle('selected',id===dmId);
+      document.getElementById(id).setAttribute('aria-pressed',id===dmId);
+    });
+    if(!useSerif){
+      editor.style.fontFamily='var(--font-sans)';
+      document.getElementById('fontSans').classList.add('selected'); document.getElementById('fontSans').setAttribute('aria-pressed','true');
+      document.getElementById('fontSerif').classList.remove('selected'); document.getElementById('fontSerif').setAttribute('aria-pressed','false');
+    }
+  }catch(e){}
+  applyTheme();
+}
+
+function saveToStorage(){
+  saveDot.classList.remove('saved');saveDot.classList.add('saving');
+  saveLabel.textContent='保存中…';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{
+      const now=new Date();
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({
+        text:editor.value,goal:goalInput.value,
+        excludeNewline,excludeHalfSpace,excludeFullSpace,
+        msMode,wrapMode,savedAt:now.toISOString()
+      }));
+      saveDot.classList.remove('saving');saveDot.classList.add('saved');
+      saveLabel.textContent='最終保存: '+formatTime(now);
+    }catch(e){saveLabel.textContent='保存失敗';saveDot.classList.remove('saving');}
+  },800);
+}
+
+function loadFromStorage(){
+  try{
+    const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    if(d.text!==undefined) editor.value=d.text;
+    if(d.goal){goalInput.value=d.goal;goalVal=parseInt(d.goal)||0;}
+    if(d.excludeNewline){excludeNewline=true;document.getElementById('chipNewline').classList.add('active');document.getElementById('chipNewline').setAttribute('aria-checked','true');}
+    if(d.excludeHalfSpace){excludeHalfSpace=true;document.getElementById('chipHalf').classList.add('active');document.getElementById('chipHalf').setAttribute('aria-checked','true');}
+    if(d.excludeFullSpace){excludeFullSpace=true;document.getElementById('chipFull').classList.add('active');document.getElementById('chipFull').setAttribute('aria-checked','true');}
+    if(d.msMode) setMsMode(d.msMode);
+    if(d.wrapMode) setWrapMode(d.wrapMode);
+    if(d.savedAt){saveDot.classList.add('saved');saveLabel.textContent='保存済み: '+formatTime(new Date(d.savedAt));}
+  }catch(e){}
+  updateLineNumbers();update();
+}
+
+function formatTime(d){
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/* ══ Toast ══ */
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ══ Init ══ */
+buildThemeGrid();
+loadSettings();
+loadFromStorage();
+</script>
+</body>
+</html>
